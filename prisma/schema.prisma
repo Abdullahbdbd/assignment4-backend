@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -10,4 +5,150 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum RentalStatus {
+  PLACED
+  CONFIRMED
+  PAID
+  PICKED_UP
+  RETURNED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id       String  @id @default(uuid())
+  name     String
+  email    String  @unique
+  password String
+  phone    String?
+  address  String?
+
+  role   Role       @default(CUSTOMER)
+  status UserStatus @default(ACTIVE)
+
+  gears   GearItem[]
+  rentals RentalOrder[]
+  reviews Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String?
+
+  gears GearItem[]
+
+  createdAt DateTime @default(now())
+}
+
+model GearItem {
+  id String @id @default(uuid())
+
+  providerId String
+  categoryId String
+
+  name        String
+  brand       String
+  description String
+
+  dailyRentalPrice Float
+
+  stock          Int
+  availableStock Int
+
+  image String?
+
+  provider User @relation(fields: [providerId], references: [id])
+
+  category Category @relation(fields: [categoryId], references: [id])
+
+  rentals RentalOrder[]
+  reviews Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RentalOrder {
+  id String @id @default(uuid())
+
+  customerId String
+  gearId     String
+
+  startDate DateTime
+  endDate   DateTime
+
+  totalDays  Int
+  totalPrice Float
+
+  status RentalStatus @default(PLACED)
+
+  paymentStatus PaymentStatus @default(PENDING)
+
+  customer User @relation(fields: [customerId], references: [id])
+
+  gear GearItem @relation(fields: [gearId], references: [id])
+
+  payment Payment?
+
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id String @id @default(uuid())
+
+  rentalId String @unique
+
+  transactionId String?
+
+  amount Float
+
+  provider String
+
+  status PaymentStatus @default(PENDING)
+
+  paidAt DateTime?
+
+  rental RentalOrder @relation(fields: [rentalId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id String @id @default(uuid())
+
+  customerId String
+
+  gearId String
+
+  rating Int
+
+  comment String?
+
+  customer User @relation(fields: [customerId], references: [id])
+
+  gear GearItem @relation(fields: [gearId], references: [id])
+
+  createdAt DateTime @default(now())
 }
