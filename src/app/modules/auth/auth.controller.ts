@@ -33,10 +33,38 @@ const register = async (
 
 };
 
+const login = async (
+  req: Request,
+  res: Response
+) => {
+
+
+  const result =
+    await AuthService.loginUser(
+      req.body.email,
+      req.body.password
+    );
+
+
+  sendResponse(res,{
+
+    success:true,
+
+    statusCode:200,
+
+    message:"Login successful",
+
+    data:result
+
+  });
+
+
+};
+
 
 
 export const AuthController = {
 
   register,
-
+  login
 };

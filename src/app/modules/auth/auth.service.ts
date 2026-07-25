@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import prisma from "../../config/prisma";
-
-
+import jwt, { SignOptions } from "jsonwebtoken";
+import { createToken } from "../../utils/jwt";
 
 interface RegisterPayload {
 
@@ -98,10 +98,81 @@ const registerUser = async (
 
 };
 
+const loginUser = async (
+  email: string,
+  password: string
+) => {
+
+
+  const user = await prisma.user.findUnique({
+
+    where:{
+      email
+    }
+
+  });
+
+
+  if(!user){
+
+    throw new Error(
+      "User not found"
+    );
+
+  }
+
+
+  const passwordMatched =
+    await bcrypt.compare(
+      password,
+      user.password
+    );
+
+
+  if(!passwordMatched){
+
+    throw new Error(
+      "Invalid password"
+    );
+
+  }
+
+
+ const token = createToken(
+  {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+  },
+  process.env.JWT_SECRET!,
+  process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"]
+);
+
+  return {
+
+    accessToken: token,
+
+    user: {
+
+      id:user.id,
+
+      name:user.name,
+
+      email:user.email,
+
+      role:user.role
+
+    }
+
+  };
+
+};
 
 
 export const AuthService = {
 
   registerUser,
+
+  loginUser,
 
 };

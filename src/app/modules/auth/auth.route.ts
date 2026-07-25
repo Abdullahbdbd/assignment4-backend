@@ -3,7 +3,7 @@ import { Router } from "express";
 import { AuthController } from "./auth.controller";
 
 
-import { registerValidationSchema } from "./auth.validation";
+import { loginValidationSchema, registerValidationSchema } from "./auth.validation";
 import validateRequest from "../../middleware/validateRequest";
 
 
@@ -19,6 +19,16 @@ router.post(
   validateRequest(registerValidationSchema),
 
   AuthController.register
+
+);
+
+router.post(
+
+  "/login",
+
+  validateRequest(loginValidationSchema),
+
+  AuthController.login
 
 );
 

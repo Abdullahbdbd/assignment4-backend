@@ -36,3 +36,18 @@ export const registerValidationSchema = z.object({
   }),
 
 });
+
+
+export const loginValidationSchema = z.object({
+
+  body: z.object({
+
+    email: z.email(),
+
+    password: z
+      .string()
+      .min(6, "Password must be at least 6 characters"),
+
+  }),
+
+});
