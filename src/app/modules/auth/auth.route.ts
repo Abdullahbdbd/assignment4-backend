@@ -5,6 +5,7 @@ import { AuthController } from "./auth.controller";
 
 import { loginValidationSchema, registerValidationSchema } from "./auth.validation";
 import validateRequest from "../../middleware/validateRequest";
+import { verifyToken } from "../../middleware/auth";
 
 
 
@@ -30,6 +31,12 @@ router.post(
 
   AuthController.login
 
+);
+
+router.get(
+  "/me",
+  verifyToken,
+  AuthController.getMe
 );
 
 

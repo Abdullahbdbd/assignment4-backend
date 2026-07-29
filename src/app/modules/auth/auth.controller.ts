@@ -61,10 +61,29 @@ const login = async (
 
 };
 
+const getMe = async (
+  req: Request,
+  res: Response
+) => {
+
+  const result =
+    await AuthService.getMe(
+      req.user!.id
+    );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 200,
+    message: "User profile retrieved successfully",
+    data: result,
+  });
+
+};
 
 
 export const AuthController = {
 
   register,
-  login
+  login,
+  getMe
 };

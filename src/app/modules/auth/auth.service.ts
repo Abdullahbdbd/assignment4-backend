@@ -168,11 +168,40 @@ const loginUser = async (
 
 };
 
+const getMe = async (
+  userId: string
+) => {
+
+  const user = await prisma.user.findUnique({
+
+    where: {
+      id: userId,
+    },
+
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      address: true,
+      role: true,
+      status: true,
+      createdAt: true,
+    },
+
+  });
+
+  return user;
+
+};
+
 
 export const AuthService = {
 
   registerUser,
 
   loginUser,
+
+  getMe
 
 };
