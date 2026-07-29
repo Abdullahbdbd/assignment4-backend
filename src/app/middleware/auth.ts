@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
+import { env } from "../config";
 
 declare global {
   namespace Express {
@@ -27,7 +28,7 @@ export const verifyToken = (
 
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET!
+      env.JWT_SECRET!
     ) as JwtPayload;
 
     req.user = decoded;

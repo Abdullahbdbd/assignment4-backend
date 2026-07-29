@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import prisma from "../../config/prisma";
 import jwt, { SignOptions } from "jsonwebtoken";
 import { createToken } from "../../utils/jwt";
+import { env } from "../../config";
 
 interface RegisterPayload {
 
@@ -144,8 +145,8 @@ const loginUser = async (
     email: user.email,
     role: user.role,
   },
-  process.env.JWT_SECRET!,
-  process.env.JWT_EXPIRES_IN as SignOptions["expiresIn"]
+  env.JWT_SECRET!,
+  env.JWT_EXPIRES_IN as SignOptions["expiresIn"]
 );
 
   return {
